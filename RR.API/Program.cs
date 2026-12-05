@@ -3,13 +3,24 @@ using Microsoft.AspNetCore.Identity;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Configuration;
 using Microsoft.IdentityModel.Tokens;
+using Microsoft.OpenApi;
 using RR.API.Data;
 using RR.API.Services;
+using System.Reflection;
 using System.Text;
 
 var builder = WebApplication.CreateBuilder(args);
 
 // Add services to the container.
+
+// 1. Read the <Version> from the .csproj (strips any git commit hash if SourceLink is active)
+var rawVersion = Assembly.GetExecutingAssembly()
+    .GetCustomAttribute<AssemblyInformationalVersionAttribute>()?.InformationalVersion
+    ?? Assembly.GetExecutingAssembly().GetName().Version?.ToString()
+    ?? "1.0.0";
+
+var appVersion = rawVersion.Split('+')[0]; // Clean version string (e.g., "1.2.3")
+var customApiName = "Recording Studio API";
 
 
 // configure DB Context
@@ -53,7 +64,16 @@ builder.Services.AddScoped<ISlotService, SlotService>();
 builder.Services.AddControllers();
 // Learn more about configuring Swagger/OpenAPI at https://aka.ms/aspnetcore/swashbuckle
 builder.Services.AddEndpointsApiExplorer();
-builder.Services.AddSwaggerGen();
+builder.Services.AddSwaggerGen(options => 
+{
+    options.SwaggerDoc("v1", new OpenApiInfo
+    {
+        Title = customApiName,
+        Version = $"v{appVersion}",
+        Description = $"API documentation for {customApiName} (v{appVersion})"
+    });
+});
+
 builder.Services.AddCors(options => options.AddPolicy(name: "AllowLocalhost",
     policy =>
     {
@@ -67,7 +87,11 @@ var app = builder.Build();
 if (app.Environment.IsDevelopment())
 {
     app.UseSwagger();
-    app.UseSwaggerUI();
+    app.UseSwaggerUI(
+        options =>
+        {
+            options.SwaggerEndpoint("/swagger/v1/swagger.json", $"{customApiName} v{appVersion}");
+        });
 }
 
 app.UseCors("AllowLocalhost");
