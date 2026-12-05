@@ -119,7 +119,7 @@
 </template>
 
 <script>
-import axios from 'axios'
+import { register } from '~/api/Auth'
 import { onMounted } from 'vue'
 import { Modal } from 'flowbite'
 
@@ -175,10 +175,10 @@ export default{
                 this.showPasswordMismatchError = true
             } else {
                 try {
-                    const response = await axios.post("https://localhost:7179/api/Auth/register", this.user)
-                    console.log(response.data)
+                    const response = await register(this.user)
+                    console.log(response)
 
-                    if(response.data.isSuccess) {
+                    if(response.isSuccess) {
                         const $modalElement = document.querySelector('#popup-modal');
 
                         if ($modalElement) {
@@ -194,37 +194,40 @@ export default{
                     
                 } catch(error) {
                     console.log("Error creating employee: ", error.message);
+                    let responseData
+                    try {
+                        responseData = JSON.parse(error.message)
+                    } catch {
+                        responseData = undefined
+                    }
                     if (error.response) {
                         // The request was made and the server responded with a status code
                         // that falls out of the range of 2xx
-                        console.log("Server response data:", error.response.data);
+                        console.log("Server response data:", responseData);
 
                         //password length error
-                        if(error.response.data.errors.Password) {
-                            this.errors.passwordErrors = error.response.data.errors.Password
+                        if(responseData?.errors?.Password) {
+                            this.errors.passwordErrors = responseData.errors.Password
                             this.showPasswordError = true
                         }
 
                         //Confirm password length error
-                        if(error.response.data.errors.ConfirmPassword) {
-                            this.errors.ConfirmPasswordError = error.response.data.errors.ConfirmPassword
+                        if(responseData?.errors?.ConfirmPassword) {
+                            this.errors.ConfirmPasswordError = responseData.errors.ConfirmPassword
                             console.log(`Password errors: ${this.errors.ConfirmPasswordError}`)
                             this.showConfirmPasswordError = true
                         }
 
                         // username taken
-                        if(error.response.data.errors) {
-                            this.errors.alreadyTaken = error.response.data.errors
+                        if(responseData?.errors) {
+                            this.errors.alreadyTaken = responseData.errors
                             this.usernameAlreadyTaken = true
                         }
 
-                        console.log("Status code:", error.response.status);
-                    } else if (error.request) {
+                        console.log("Status code:", error.status);
+                    } else {
                         // The request was made but no response was received
                         console.log("No response received from the server");
-                    } else {
-                        // Something happened in setting up the request that triggered an Error
-                        console.log("Error:", error.message);
                     }
                 }
             }

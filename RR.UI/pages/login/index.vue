@@ -62,7 +62,7 @@
 </template>
 
 <script>
-import axios from 'axios'
+import { login } from '~/api/Auth'
 
 export default{
     layout: 'default',
@@ -95,49 +95,52 @@ export default{
         async loginUser() {
             this.showLoader = true
             try {
-                const response = await axios.post("https://localhost:7179/api/Auth/login", this.user)
+                const response = await login(this.user)
 
-                const userId = response.data.userId
+                const userId = response.userId
                 const selectedId = useStateUserId()
                 selectedId.value = userId 
 
-                const authToken = response.data.message
+                const authToken = response.message
                 localStorage.setItem('token', authToken)
                 localStorage.setItem('varchar', userId)
 
-                if(response.data.isSuccess) {
+                if(response.isSuccess) {
                     this.showLoader = false
                     this.$router.replace('/manage-bookings')
                 }
                 
             } catch (error) {
                 console.log("Error creating employee: ", error.message);
+                let responseData
+                try {
+                    responseData = JSON.parse(error.message)
+                } catch {
+                    responseData = undefined
+                }
 
                 if (error.response) {
                     // The request was made and the server responded with a status code that falls out of the range of 2xx
-                    console.log("Server response data:", error.response.data);
+                    console.log("Server response data:", responseData);
                     
                     // incorrct password
-                    if(error.response.data.message == 'Incorrect Password') {
-                        this.errors.incorrectPassword = error.response.data.message
+                    if(responseData?.message == 'Incorrect Password') {
+                        this.errors.incorrectPassword = responseData.message
                         this.showPasswordError = false
                         this.showIncorrectPasswordError = true
                     }
 
                     //password length error
-                    if(error.response.data.errors.Password) {
-                            this.errors.passwordErrors = error.response.data.errors.Password
+                        if(responseData?.errors?.Password) {
+                            this.errors.passwordErrors = responseData.errors.Password
                             this.showIncorrectPasswordError = false
                             this.showPasswordError = true
                         }
 
-                    console.log("Status code:", error.response.status);
-                } else if (error.request) {
+                    console.log("Status code:", error.status);
+                } else {
                     // The request was made but no response was received
                     console.log("No response received from the server");
-                } else {
-                    // Something happened in setting up the request that triggered an Error
-                    console.log("Error:", error.message);
                 }
             }
         },

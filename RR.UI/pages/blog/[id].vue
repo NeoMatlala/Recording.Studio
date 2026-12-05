@@ -18,7 +18,7 @@
 </template>
 
 <script>
-import axios from 'axios';
+import { getBlogPost } from '~/api/Blog';
 import { ref } from 'vue';
 import { useRoute } from 'vue-router';
 
@@ -41,8 +41,7 @@ export default{
     methods : {
         async fetchPost() {
             try {
-                const response = await axios.get(`https://localhost:7179/api/Blog/get-blog-post/${this.id}`)
-                this.post = response.data
+                this.post = await getBlogPost(this.id)
                 //console.log(this.post)
             } catch (error) {
                 console.log("Could not fetch this blog post: ", error.message)
