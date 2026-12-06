@@ -1,10 +1,8 @@
-﻿using Microsoft.AspNetCore.Http;
-using Microsoft.AspNetCore.Identity;
+﻿using Microsoft.AspNetCore.Identity;
 using Microsoft.AspNetCore.Mvc;
 using RR.API.DTOs;
-using RR.API.Models;
+using RR.API.Providers;
 using Stripe;
-using System.Drawing;
 
 namespace RR.API.Controllers
 {
@@ -12,9 +10,8 @@ namespace RR.API.Controllers
     [ApiController]
     public class CheckoutController : ControllerBase
     {
-
-        private IConfiguration _configuration;
-        private UserManager<IdentityUser> _userManager;
+        private readonly IConfiguration _configuration;
+        private readonly UserManager<IdentityUser> _userManager;
 
         public CheckoutController(IConfiguration configuration, UserManager<IdentityUser> userManager)
         {
@@ -23,62 +20,28 @@ namespace RR.API.Controllers
         }
 
         [HttpGet("products")]
+        [ProducesResponseType(typeof(ProblemDetails), 500)]
+        [ProducesResponseType(typeof(StripeList<Product>), 200)]
         public IActionResult GetProducts()
         {
-            //StripeConfiguration.ApiKey = "sk_test_51Oevw8Akocj1NhM27tLAmOl0f1SybvzfgLlctwhd9QL60lJ8XkvD4sUfmHiE6PF2WqMBWw9y7N1gp0N9uKnf0gEZ00mJoWy3K7";
-            StripeConfiguration.ApiKey = _configuration["Stripe:SecretKey"];
-            var options = new ProductListOptions { Limit = 3 };
-            var service = new ProductService();
-            StripeList<Product> products = service.List(options);
-
-            return Ok(products);
+            var provider = new CheckoutProvider(_configuration, _userManager);
+            return Ok(provider.GetProducts());
         }
 
         [HttpPost("create-checkout-session")]
+        [ProducesResponseType(typeof(ProblemDetails), 500)]
+        [ProducesResponseType(typeof(object), 200)]
         public async Task<IActionResult> CreateCheckoutSession([FromBody] CheckoutSessionDTO model)
         {
-            StripeConfiguration.ApiKey = _configuration["Stripe:SecretKey"];
-
-            var user = await _userManager.FindByIdAsync(model.CustomerId);
-
-            var email = user.Email;
-            var amount = model.BookingFee * 100;
-
-            var options = new Stripe.Checkout.SessionCreateOptions
+            var provider = new CheckoutProvider(_configuration, _userManager);
+            try
             {
-                SuccessUrl = "http://localhost:3000/booking-success",
-                CancelUrl = "http://localhost:3000/booking-cancel",
-                Mode = "payment",
-                LineItems = new List<Stripe.Checkout.SessionLineItemOptions>
-                {
-                    new Stripe.Checkout.SessionLineItemOptions
-                    {
-                        //Price = priceId,
-                        PriceData = new Stripe.Checkout.SessionLineItemPriceDataOptions
-                        {
-                            Currency = "zar",
-                            ProductData = new Stripe.Checkout.SessionLineItemPriceDataProductDataOptions
-                            {
-                                Name = "Rehearsal Booking"
-                            },
-                            UnitAmount = amount
-                        },
-                        Quantity = 1
-                    }
-                },
-                CustomerEmail = email
-            };
-
-            var service = new Stripe.Checkout.SessionService();
-
-            try 
-            {
-                var session = service.Create(options);
+                var session = await provider.CreateCheckoutSession(model);
                 return Ok(new { sessionId = session.Id });
-
-            } catch(StripeException e)
+            }
+            catch (StripeException exception)
             {
-                return BadRequest(new { ErrorMessage = e.StripeError.Message });
+                return BadRequest(new { ErrorMessage = exception.StripeError.Message });
             }
         }
     }

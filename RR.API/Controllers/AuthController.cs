@@ -18,6 +18,8 @@ namespace RR.API.Controllers
 
         // register
         [HttpPost("register")]
+        [ProducesResponseType(typeof(ProblemDetails), 500)]
+        [ProducesResponseType(typeof(UserManagerResponse), 200)]
         public async Task<IActionResult> RegisterAsync([FromBody] RegisterViewModel model)
         {
             if(ModelState.IsValid)
@@ -37,6 +39,8 @@ namespace RR.API.Controllers
 
         // login
         [HttpPost("login")]
+        [ProducesResponseType(typeof(ProblemDetails), 500)]
+        [ProducesResponseType(typeof(UserManagerResponse), 200)]
         public async Task<IActionResult> LoginAsync([FromBody] LoginViewModel model)
         {
             if (ModelState.IsValid)

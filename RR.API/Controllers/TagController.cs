@@ -1,8 +1,7 @@
-﻿using Microsoft.AspNetCore.Http;
-using Microsoft.AspNetCore.Mvc;
+﻿using Microsoft.AspNetCore.Mvc;
 using RR.API.Data;
 using RR.API.DTOs;
-using RR.API.Models;
+using RR.API.Providers;
 
 namespace RR.API.Controllers
 {
@@ -17,36 +16,38 @@ namespace RR.API.Controllers
             _db = db;
         }
 
-        // READ
         [HttpGet("get-tags")]
+        [ProducesResponseType(typeof(ProblemDetails), 500)]
+        [ProducesResponseType(typeof(List<object>), 200)]
         public IActionResult GetTags()
         {
-            var tags = _db.Tags.Select(t => new { t.TagId, t.TagName }).ToList();
-
-            return Ok(tags);
+            var provider = new TagProvider(_db);
+            return Ok(provider.GetTags());
         }
 
         [HttpGet("get-tag/{id}")]
+        [ProducesResponseType(typeof(ProblemDetails), 500)]
+        [ProducesResponseType(typeof(object), 200)]
         public IActionResult GetTag(int id)
         {
-            if (id == 0 || id == null)
+            if (id == 0)
             {
                 return BadRequest("Invalid ID");
             }
 
-            var tag = _db.Tags.Find(id);
-
+            var provider = new TagProvider(_db);
+            var tag = provider.GetTag(id);
             if (tag == null)
             {
                 return NotFound("Tag not found");
             }
 
-            return Ok(new { tag.TagId, tag.TagName });
-
+            return Ok(tag);
         }
 
-        // CREATE
         [HttpPost("create-tag")]
+        [ProducesResponseType(typeof(ProblemDetails), 500)]
+        [ProducesResponseType(typeof(RR.API.Models.Tag), 200)]
         public IActionResult CreateTag([FromBody] CreateTagDTO createTagDTO)
         {
             if (!ModelState.IsValid)
@@ -54,62 +55,46 @@ namespace RR.API.Controllers
                 return BadRequest(ModelState);
             }
 
-            var tag = new Tag
-            {
-                TagName = createTagDTO.TagName,
-            };
-
-            _db.Tags.Add(tag);
-            _db.SaveChanges();
-
-            return Ok(tag);
+            var provider = new TagProvider(_db);
+            return Ok(provider.CreateTag(createTagDTO));
         }
 
-        // UPDATE
         [HttpPut("update-tag/{id}")]
+        [ProducesResponseType(typeof(ProblemDetails), 500)]
+        [ProducesResponseType(typeof(RR.API.Models.Tag), 200)]
         public IActionResult UpdateTag(int id, [FromBody] CreateTagDTO updateTagDTO)
         {
-            if (id == 0 || id == null)
+            if (id == 0)
             {
                 return BadRequest("Invalid ID");
             }
 
-            var tag = _db.Tags.Find(id);
-
+            var provider = new TagProvider(_db);
+            var tag = provider.UpdateTag(id, updateTagDTO);
             if (tag == null)
             {
                 return NotFound("Tag not found");
             }
-
-            if (!string.IsNullOrEmpty(updateTagDTO.TagName))
-            {
-                tag.TagName = updateTagDTO.TagName;
-            }
-
-            _db.Tags.Update(tag);
-            _db.SaveChanges();
 
             return Ok(tag);
         }
 
-        // DELETE
         [HttpDelete("delete-tag/{id}")]
+        [ProducesResponseType(typeof(ProblemDetails), 500)]
+        [ProducesResponseType(typeof(RR.API.Models.Tag), 200)]
         public IActionResult DeleteTag(int id)
         {
-            if (id == 0 || id == null)
+            if (id == 0)
             {
                 return BadRequest("Invalid ID");
             }
 
-            var tag = _db.Tags.Find(id);
-
+            var provider = new TagProvider(_db);
+            var tag = provider.DeleteTag(id);
             if (tag == null)
             {
                 return NotFound("Tag not found");
             }
-
-            _db.Tags.Remove(tag);
-            _db.SaveChanges();
 
             return Ok(tag);
         }

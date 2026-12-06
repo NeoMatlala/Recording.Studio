@@ -1,8 +1,7 @@
-﻿using Microsoft.AspNetCore.Http;
-using Microsoft.AspNetCore.Mvc;
+﻿using Microsoft.AspNetCore.Mvc;
 using RR.API.Data;
 using RR.API.Models;
-using RR.API.Services;
+using RR.API.Providers;
 
 namespace RR.API.Controllers
 {
@@ -11,29 +10,28 @@ namespace RR.API.Controllers
     public class SlotController : ControllerBase
     {
         private readonly ApplicationDbContext _db;
-        private ISlotService _slotService;
 
-        public SlotController(ApplicationDbContext db, ISlotService slotService)
+        public SlotController(ApplicationDbContext db)
         {
             _db = db;
-            _slotService = slotService;
         }
 
-        // READ
         [HttpGet("get-slots")]
+        [ProducesResponseType(typeof(ProblemDetails), 500)]
+        [ProducesResponseType(typeof(List<Slot>), 200)]
         public IActionResult GetSlots()
         {
-            var slots = _slotService.GetSlots();
-
-            return Ok(slots);
+            var provider = new SlotProvider(_db);
+            return Ok(provider.GetSlots());
         }
 
-        // READ single slot
         [HttpGet("get-slot/{id}")]
-        public IActionResult GetSlot(int id) 
+        [ProducesResponseType(typeof(ProblemDetails), 500)]
+        [ProducesResponseType(typeof(Slot), 200)]
+        public IActionResult GetSlot(int id)
         {
-            var slot = _slotService.GetSlot(id);
-
+            var provider = new SlotProvider(_db);
+            var slot = provider.GetSlot(id);
             if (slot == null)
             {
                 return NotFound();
@@ -42,74 +40,58 @@ namespace RR.API.Controllers
             return Ok(slot);
         }
 
-        // CREATE
         [HttpPost("create-slot")]
+        [ProducesResponseType(typeof(ProblemDetails), 500)]
+        [ProducesResponseType(typeof(List<Slot>), 200)]
         public IActionResult CreateSlot([FromBody] Slot model)
         {
-            if (ModelState.IsValid) 
-            { 
-                var slot = new Slot
-                {
-                    Name = model.Name,
-                    Time = model.Time,
-                    Price = model.Price
-                };
-
-                _db.Slots.Add(slot);
-                _db.SaveChanges();
-
-                return Ok(_db.Slots.ToList());
+            if (!ModelState.IsValid)
+            {
+                return BadRequest("Some fields are invalid");
             }
-            
-            return BadRequest("Some fields are invalid");
 
+            var provider = new SlotProvider(_db);
+            return Ok(provider.CreateSlot(model));
         }
 
-        // Update
         [HttpPost("update-slot/{id}")]
+        [ProducesResponseType(typeof(ProblemDetails), 500)]
+        [ProducesResponseType(typeof(Slot), 200)]
         public IActionResult UpdateSlot(int id, [FromBody] Slot model)
         {
-            if (ModelState.IsValid)
+            if (!ModelState.IsValid)
             {
-                var slot = _db.Slots.Find(id);
-
-                if(slot == null)
-                {
-                    return NotFound("Slot not found");
-                }
-
-                slot.Name = model.Name;
-                slot.Time = model.Time;
-                slot.Price = model.Price;
-
-                _db.SaveChanges();
-
-                return Ok(slot);
+                return BadRequest("Some fields are invalid");
             }
 
-            return BadRequest("Some fields are invalid");
-        }
-
-        // DELETE
-        [HttpDelete("delete-slot/{id}")]
-        public IActionResult DeleteSlot(int id)
-        {
-            if (id == null || id == 0)
-            {
-                return BadRequest("Invalid");
-            }
-
-            var slot = _db.Slots.Find(id);
-
+            var provider = new SlotProvider(_db);
+            var slot = provider.UpdateSlot(id, model);
             if (slot == null)
             {
                 return NotFound("Slot not found");
             }
 
-            _db.Slots.Remove(slot);
-            _db.SaveChanges();
+            return Ok(slot);
+        }
 
-            return Ok(_db.Slots.ToList());
+        [HttpDelete("delete-slot/{id}")]
+        [ProducesResponseType(typeof(ProblemDetails), 500)]
+        [ProducesResponseType(typeof(List<Slot>), 200)]
+        public IActionResult DeleteSlot(int id)
+        {
+            if (id == 0)
+            {
+                return BadRequest("Invalid");
+            }
+
+            var provider = new SlotProvider(_db);
+            var slots = provider.DeleteSlot(id);
+            if (slots == null)
+            {
+                return NotFound("Slot not found");
+            }
+
+            return Ok(slots);
         }
     }
 }

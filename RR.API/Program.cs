@@ -5,6 +5,7 @@ using Microsoft.Extensions.Configuration;
 using Microsoft.IdentityModel.Tokens;
 using Microsoft.OpenApi;
 using RR.API.Data;
+using RR.API.Middleware;
 using RR.API.Services;
 using System.Reflection;
 using System.Text;
@@ -82,6 +83,8 @@ builder.Services.AddCors(options => options.AddPolicy(name: "AllowLocalhost",
     ));
 
 var app = builder.Build();
+
+app.UseMiddleware<GlobalExceptionHandler>();
 
 // Configure the HTTP request pipeline.
 if (app.Environment.IsDevelopment())

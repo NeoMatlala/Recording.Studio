@@ -1,7 +1,7 @@
-﻿using Microsoft.AspNetCore.Http;
-using Microsoft.AspNetCore.Mvc;
+﻿using Microsoft.AspNetCore.Mvc;
 using RR.API.Data;
 using RR.API.Models;
+using RR.API.Providers;
 
 namespace RR.API.Controllers
 {
@@ -16,8 +16,9 @@ namespace RR.API.Controllers
             _db = db;
         }
 
-        // CREATE 
         [HttpPost("create-team-member")]
+        [ProducesResponseType(typeof(ProblemDetails), 500)]
+        [ProducesResponseType(typeof(Team), 200)]
         public IActionResult CreateTeamMember([FromForm] Team teamModel, IFormFile image)
         {
             if (!ModelState.IsValid)
@@ -25,47 +26,32 @@ namespace RR.API.Controllers
                 return BadRequest(ModelState);
             }
 
-            using(MemoryStream stream = new MemoryStream())
-            {
-                image.CopyTo(stream);
-                
-                var member = new Team
-                {
-                    Name = teamModel.Name,
-                    Surname = teamModel.Surname,
-                    Title = teamModel.Title,
-                    Bio = teamModel.Bio,
-                    Image = stream.ToArray()
-                };
-
-                _db.Team.Add(member);
-                _db.SaveChanges();
-
-                return Ok(member);
-            }
+            var provider = new TeamProvider(_db);
+            return Ok(provider.CreateTeamMember(teamModel, image));
         }
 
-        // READ
         [HttpGet("get-team-members")]
+        [ProducesResponseType(typeof(ProblemDetails), 500)]
+        [ProducesResponseType(typeof(List<Team>), 200)]
         public IActionResult GetTeamMembers()
         {
-            var members = _db.Team.ToList();
-
-            return Ok(members);
+            var provider = new TeamProvider(_db);
+            return Ok(provider.GetTeamMembers());
         }
 
-        // READ SINGLE
         [HttpGet("get-team-member/{id}")]
+        [ProducesResponseType(typeof(ProblemDetails), 500)]
+        [ProducesResponseType(typeof(Team), 200)]
         public IActionResult GetTeamMember(int id)
         {
-            if(id == 0 || id == null)
+            if (id == 0)
             {
                 return BadRequest("Invalid ID");
             }
 
-            var member = _db.Team.Find(id);
-
-            if(member == null)
+            var provider = new TeamProvider(_db);
+            var member = provider.GetTeamMember(id);
+            if (member == null)
             {
                 return NotFound("User does not exist");
             }
@@ -73,84 +59,43 @@ namespace RR.API.Controllers
             return Ok(member);
         }
 
-        // UPDATE
         [HttpPut("update-team-member/{id}")]
+        [ProducesResponseType(typeof(ProblemDetails), 500)]
+        [ProducesResponseType(typeof(Team), 200)]
         public IActionResult UpdateTeamMember(int id, [FromForm] Team teamModel, IFormFile? image)
         {
-            if(id == 0 || id == null)
+            if (id == 0)
             {
                 return BadRequest("Invalid ID");
             }
 
-            var member = _db.Team.Find(id);
-
-            if(member == null)
+            var provider = new TeamProvider(_db);
+            var member = provider.UpdateTeamMember(id, teamModel, image);
+            if (member == null)
             {
                 return NotFound("Member not found");
             }
 
-            //member.Name = teamModel.Name;
-            //member.Surname = teamModel.Surname;
-            //member.Title = teamModel.Title;
-            //member.Bio = teamModel.Bio;
-
-            if (!string.IsNullOrEmpty(teamModel.Name))
-            {
-                member.Name = teamModel.Name;
-            }
-
-            if (!string.IsNullOrEmpty(teamModel.Surname))
-            {
-                member.Surname = teamModel.Surname;
-            }
-
-            if (!string.IsNullOrEmpty(teamModel.Title))
-            {
-                member.Title = teamModel.Title;
-            }
-
-            if (!string.IsNullOrEmpty(teamModel.Bio))
-            {
-                member.Bio = teamModel.Bio;
-            }
-
-            if (image != null)
-            {
-                using (MemoryStream stream = new MemoryStream())
-                {
-                    image.CopyTo(stream);
-
-                    member.Image = stream.ToArray();
-                }
-            }
-
-            _db.Team.Update(member);
-            _db.SaveChanges();
-
             return Ok(member);
         }
 
-        // DELETE
         [HttpDelete("delete-team-member/{id}")]
+        [ProducesResponseType(typeof(ProblemDetails), 500)]
+        [ProducesResponseType(typeof(object), 200)]
         public IActionResult DeleteTeamMember(int id)
         {
-            if (id == 0 || id == null)
+            if (id == 0)
             {
                 return BadRequest("Invalid ID");
             }
 
-            var member = _db.Team.Find(id);
-
-            if (member == null)
+            var provider = new TeamProvider(_db);
+            if (!provider.DeleteTeamMember(id))
             {
                 return NotFound("User does not exist");
-            } else
-            {
-                _db.Team.Remove(member);
-                _db.SaveChanges();
             }
 
-            return Ok(new {Message = true});
+            return Ok(new { Message = true });
         }
     }
 }

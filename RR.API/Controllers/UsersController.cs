@@ -1,7 +1,6 @@
-﻿using Microsoft.AspNetCore.Http;
-using Microsoft.AspNetCore.Identity;
+﻿using Microsoft.AspNetCore.Identity;
 using Microsoft.AspNetCore.Mvc;
-using RR.API.Data;
+using RR.API.Providers;
 
 namespace RR.API.Controllers
 {
@@ -9,26 +8,20 @@ namespace RR.API.Controllers
     [ApiController]
     public class UsersController : ControllerBase
     {
-        private readonly ApplicationDbContext _db;
-        private UserManager<IdentityUser> _userManager;
+        private readonly UserManager<IdentityUser> _userManager;
 
-        public UsersController(ApplicationDbContext db, UserManager<IdentityUser> userManager)
+        public UsersController(UserManager<IdentityUser> userManager)
         {
-            _db = db;
             _userManager = userManager;
         }
 
-        // READ
         [HttpGet("get-all-users")]
+        [ProducesResponseType(typeof(ProblemDetails), 500)]
+        [ProducesResponseType(typeof(List<object>), 200)]
         public IActionResult GetAllUsers()
         {
-            var users = _userManager.Users.Select(user => new
-            {
-                Id = user.Id,
-                Email = user.Email
-            }).ToList();
-
-            return Ok(users);
+            var provider = new UsersProvider(_userManager);
+            return Ok(provider.GetAllUsers());
         }
     }
 }
