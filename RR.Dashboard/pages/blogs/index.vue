@@ -45,7 +45,7 @@
 </template>
 
 <script>
-import axios from 'axios';
+import { getBlogPosts } from '~/api/Blog';
 
 export default{
     data() {
@@ -59,8 +59,8 @@ export default{
     methods: {
         async getBlogs(){
             try {
-                const response = await axios.get("https://localhost:7179/api/Blog/get-blog-posts")
-                this.blogs = response.data
+                const response = await getBlogPosts()
+                this.blogs = response
             } catch (error) {
                 console.log("Error getting blogs post: ", error.message)
             }

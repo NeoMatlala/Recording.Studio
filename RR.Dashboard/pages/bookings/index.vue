@@ -45,7 +45,7 @@
 </template>
 
 <script>
-import axios from 'axios';
+import { getAllBookings } from '~/api/Bookings';
 import authMiddleware from '~/middleware/auth'
 
 export default{
@@ -75,10 +75,9 @@ export default{
     methods: {
         async getBookings() {
             try{
-                //var response = await axios.get(`${this.baseApi}/api/Employee`);
-                var response = await axios.get("https://localhost:7179/api/Bookings/get-all-bookings")
-                //console.log(response.data)
-                this.bookings = response.data
+                var response = await getAllBookings()
+                //console.log(response)
+                this.bookings = response
             } catch(error) {
                 console.log("Error getting bookings: ", error.message)
             }

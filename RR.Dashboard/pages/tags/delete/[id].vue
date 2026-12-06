@@ -34,11 +34,11 @@
 </template>
 
 <script>
-import axios from 'axios';
 import { ref } from 'vue';
 import { useRoute } from 'vue-router';
 import { onMounted } from 'vue'
 import { Modal } from 'flowbite'
+import { deleteTag, getTag } from '~/api/Tag'
 
 export default{
     data() {
@@ -73,8 +73,8 @@ export default{
     methods : {
         async fetchTag() {
             try {
-                const response = await axios.get(`https://localhost:7179/api/Tag/get-tag/${this.id}`)
-                this.tag = response.data
+                const response = await getTag(this.id)
+                this.tag = response
 
             } catch (error) {
                 console.log("Could not fetch this tag: ", error.message)
@@ -88,7 +88,7 @@ export default{
             }
 
             try {
-                const response = await axios.delete(`https://localhost:7179/api/Tag/delete-tag/${this.id}`)
+                const response = await deleteTag(this.id)
 
                 if ($modalElement) {
                     const modal = new Modal($modalElement, modalOptions);

@@ -26,9 +26,9 @@
 </template>
 
 <script>
-import axios from 'axios';
 import { ref } from 'vue';
 import { useRoute } from 'vue-router';
+import { getTeamMember } from '~/api/Team'
 
 export default{
     data() {
@@ -49,9 +49,9 @@ export default{
     methods: {
         async getMember() {
             try{
-                var response = await axios.get(`https://localhost:7179/api/Team/get-team-member/${this.id}`)
-                console.log(response.data)
-                this.memberObj = response.data
+                var response = await getTeamMember(this.id)
+                console.log(response)
+                this.memberObj = response
             } catch(error) {
                 console.log("Error getting slots: ", error.message)
             }

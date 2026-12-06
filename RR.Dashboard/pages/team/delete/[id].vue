@@ -46,11 +46,11 @@
 </template>
 
 <script>
-import axios from 'axios';
 import { ref } from 'vue';
 import { useRoute } from 'vue-router';
 import { onMounted } from 'vue'
 import { Modal } from 'flowbite'
+import { deleteTeamMember, getTeamMember } from '~/api/Team'
 
 export default{
     data(){
@@ -85,9 +85,9 @@ export default{
     methods: {
         async getMember() {
             try{
-                var response = await axios.get(`https://localhost:7179/api/Team/get-team-member/${this.id}`)
-                console.log(response.data)
-                this.memberObj = response.data
+                var response = await getTeamMember(this.id)
+                console.log(response)
+                this.memberObj = response
             } catch(error) {
                 console.log("Error getting slots: ", error.message)
             }
@@ -100,8 +100,8 @@ export default{
             }
 
             try {
-                const response = await axios.delete(`https://localhost:7179/api/Team/delete-team-member/${this.id}`)
-                console.log(response.data)
+                const response = await deleteTeamMember(this.id)
+                console.log(response)
 
                 if ($modalElement) {
                     const modal = new Modal($modalElement, modalOptions);

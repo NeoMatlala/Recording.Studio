@@ -28,7 +28,7 @@
 </template>
 
 <script>
-import axios from 'axios';
+import { createSlot } from '~/api/Slot';
 import authMiddleware from '~/middleware/auth'
 
 export default{
@@ -55,8 +55,8 @@ export default{
     methods: {
         async createSlot() {
             try {
-                const response = await axios.post(`https://localhost:7179/api/Slot/create-slot`, this.slot)
-                console.log(response.data)
+                const response = await createSlot(this.slot)
+                console.log(response)
                 this.$router.replace('/slots');
             } catch (error) {
                 console.log("Could not add this slot: ", error.message)

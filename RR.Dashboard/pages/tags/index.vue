@@ -32,7 +32,7 @@
 </template>
 
 <script>
-import axios from 'axios';
+import { getTags } from '~/api/Tag';
 
 export default{
     data() {
@@ -46,8 +46,8 @@ export default{
     methods: {
         async getTags(){
             try {
-                const response = await axios.get("https://localhost:7179/api/Tag/get-tags")
-                this.tags = response.data
+                const response = await getTags()
+                this.tags = response
             } catch (error) {
                 console.log("Error getting tags: ", error.message)
             }

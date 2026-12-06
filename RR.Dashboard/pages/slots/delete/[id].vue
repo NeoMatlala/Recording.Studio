@@ -44,12 +44,12 @@
 </template>
 
 <script>
-import axios from 'axios';
 import { ref } from 'vue';
 import { useRoute } from 'vue-router';
 import { onMounted } from 'vue'
 import { Modal } from 'flowbite'
 import authMiddleware from '~/middleware/auth'
+import { deleteSlot, getSlot } from '~/api/Slot'
 
 export default{
     data() {
@@ -91,9 +91,9 @@ export default{
     methods : {
         async fetchSlot() {
             try {
-                const response = await axios.get(`https://localhost:7179/api/Slot/get-slot/${this.id}`)
-                //console.log(response.data)
-                this.slot = response.data
+                const response = await getSlot(this.id)
+                //console.log(response)
+                this.slot = response
 
             } catch (error) {
                 console.log("Could not fetch this slot: ", error.message)
@@ -107,8 +107,8 @@ export default{
             }
 
             try {
-                const response = await axios.delete(`https://localhost:7179/api/Slot/delete-slot/${this.id}`)
-                console.log(response.data)
+                const response = await deleteSlot(this.id)
+                console.log(response)
 
                 if ($modalElement) {
                     const modal = new Modal($modalElement, modalOptions);

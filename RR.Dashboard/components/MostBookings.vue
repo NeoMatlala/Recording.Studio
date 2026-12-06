@@ -18,7 +18,7 @@
 </template>
 
 <script>
-import axios from 'axios';
+import { getAllBookings } from '~/api/Bookings';
 
 export default{
     data() { 
@@ -35,9 +35,9 @@ export default{
     methods: {
         async getBookings() {
             try{
-                var response = await axios.get("https://localhost:7179/api/Bookings/get-all-bookings")
+                var response = await getAllBookings()
 
-                this.bookings = response.data
+                this.bookings = response
                 
                 for(var i = 0; i < this.bookings.length; i++) {
                     this.userNames.push(this.bookings[i].userName)

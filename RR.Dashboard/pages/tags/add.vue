@@ -16,7 +16,7 @@
 </template>
 
 <script>
-import axios from 'axios';
+import { createTag } from '~/api/Tag';
 
 export default{
     data(){
@@ -29,7 +29,7 @@ export default{
     methods: {
         async createTag(){
             try {
-                const response = await axios.post("https://localhost:7179/api/Tag/create-tag", this.tag)
+                const response = await createTag(this.tag)
                 this.$router.replace('/tags');
             } catch (error) {
              console.log("Error create tag: ", error.message)   

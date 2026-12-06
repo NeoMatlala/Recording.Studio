@@ -50,7 +50,8 @@
 </template>
 
 <script>
-import axios from 'axios'
+import { createBlogPost } from '~/api/Blog'
+import { getTags } from '~/api/Tag'
 
 export default{
     data() {
@@ -95,8 +96,8 @@ export default{
         },
         async getTags(){
             try {
-                const response = await axios.get("https://localhost:7179/api/Tag/get-tags")
-                this.tags = response.data
+                const response = await getTags()
+                this.tags = response
             } catch (error) {
                 console.log("Error getting tags: ", error.message)
             }
@@ -116,13 +117,9 @@ export default{
                     formData.append('tagIds', tagId);
                 });
 
-                const response = await axios.post('https://localhost:7179/api/Blog/create-blog-post', formData, {
-                    headers: {
-                        "Content-Type": 'multipart/form-data'
-                    }
-                })
+                const response = await createBlogPost(formData)
 
-                console.log(response.data)
+                console.log(response)
                 this.$router.replace('/blogs');
             } catch (error) {
                 console.log("Error creating blog: ", error.message);
@@ -130,15 +127,10 @@ export default{
                 if (error.response) {
                     // The request was made and the server responded with a status code
                     // that falls out of the range of 2xx
-                    console.log("Server response data:", error.response.data);
+                    console.log("Server response:", error.response);
                     // this.errorDisplay = true
-                    // this.errorMessage = error.response.data.message
                     console.log("Status code:", error.response.status);
-                } else if (error.request) {
-                    // The request was made but no response was received
-                    console.log("No response received from the server");
                 } else {
-                    // Something happened in setting up the request that triggered an Error
                     console.log("Error:", error.message);
                 }
             }

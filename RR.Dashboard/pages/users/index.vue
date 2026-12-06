@@ -29,7 +29,7 @@
 </template>
 
 <script>
-import axios from 'axios';
+import { getAllUsers } from '~/api/Users';
 
 export default{
     data() {
@@ -43,8 +43,8 @@ export default{
     methods: {
         async getUsers() {
             try {
-                var response = await axios.get("https://localhost:7179/api/Users/get-all-users")
-                this.users = response.data
+                var response = await getAllUsers()
+                this.users = response
             } catch (error) {
                 console.log("Error getting users", error.message)
             }

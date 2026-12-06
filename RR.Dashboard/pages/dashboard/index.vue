@@ -207,7 +207,9 @@
 </template>
 
 <script>
-import axios from 'axios'
+import { getAllBookings } from '~/api/Bookings'
+import { getPayments } from '~/api/Payment'
+import { getSlots } from '~/api/Slot'
 import authMiddleware from '~/middleware/auth'
 import Chart from '~/components/Chart.vue'
 import LatestBookings from '~/components/LatestBookings.vue'
@@ -247,25 +249,25 @@ export default{
     methods: {
         async getSlotCount() {
             try {
-                const response = await axios.get("https://localhost:7179/api/Slot/get-slots")
-                this.slotCount = response.data.length
-                this.slots = response.data
+                const response = await getSlots()
+                this.slotCount = response.length
+                this.slots = response
             } catch (error) {
                 console.log("Can not get slot count:", error.message)
             }
         },
         async getBookingCount() {
             try {
-                const response = await axios.get("https://localhost:7179/api/Bookings/get-all-bookings")
-                this.bookingCount = response.data.length
+                const response = await getAllBookings()
+                this.bookingCount = response.length
             } catch (error) {
                 console.log("Can not get slot count:", error.message)
             }
         },
         async getPayments(){
             try {
-                const response = await axios.get("https://localhost:7179/api/Payment/get-payments")
-                this.payments = response.data.reverse()
+                const response = await getPayments()
+                this.payments = response.reverse()
             } catch (error) {
                 console.log("Can not get payments:", error.message)
             }

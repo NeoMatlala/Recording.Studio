@@ -48,11 +48,11 @@
 </template>
 
 <script>
-import axios from 'axios';
 import { ref } from 'vue';
 import { useRoute } from 'vue-router';
 import { onMounted } from 'vue'
 import { Modal } from 'flowbite'
+import { deleteBlogPost, getBlogPost } from '~/api/Blog'
 
 export default{
     data() {
@@ -87,8 +87,8 @@ export default{
     methods : {
         async fetchPost() {
             try {
-                const response = await axios.get(`https://localhost:7179/api/Blog/get-blog-post/${this.id}`)
-                this.post = response.data
+                const response = await getBlogPost(this.id)
+                this.post = response
                 //console.log(this.post)
             } catch (error) {
                 console.log("Could not fetch this blog post: ", error.message)
@@ -102,8 +102,8 @@ export default{
             }
 
             try {
-                const response = await axios.delete(`https://localhost:7179/api/Blog/delete-blog-post/${this.id}`)
-                console.log(response.data)
+                const response = await deleteBlogPost(this.id)
+                console.log(response)
 
                 if ($modalElement) {
                     const modal = new Modal($modalElement, modalOptions);

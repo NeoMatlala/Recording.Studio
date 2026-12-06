@@ -50,9 +50,10 @@
 </template>
 
 <script>
-import axios from 'axios';
 import { ref } from 'vue';
 import { useRoute } from 'vue-router';
+import { getBlogPost, updateBlogPost } from '~/api/Blog'
+import { getTags } from '~/api/Tag'
 
 export default {
     data() {
@@ -85,8 +86,8 @@ export default {
     methods : {
         async fetchPost() {
             try {
-                const response = await axios.get(`https://localhost:7179/api/Blog/get-blog-post/${this.id}`)
-                this.post = response.data
+                const response = await getBlogPost(this.id)
+                this.post = response
             } catch (error) {
                 console.log("Could not fetch this blog post: ", error.message)
             }
@@ -108,8 +109,8 @@ export default {
         },
         async getTags(){
             try {
-                const response = await axios.get("https://localhost:7179/api/Tag/get-tags")
-                this.tags = response.data
+                const response = await getTags()
+                this.tags = response
             } catch (error) {
                 console.log("Error getting tags: ", error.message)
             }
@@ -125,13 +126,9 @@ export default {
                     formData.append('tagIds', tagId);
                 });
 
-                const response = await axios.put(`https://localhost:7179/api/Blog/update-blog-post/${this.id}`, formData, {
-                    headers: {
-                        "Content-Type": 'multipart/form-data'
-                    }
-                })
+                const response = await updateBlogPost(this.id, formData)
 
-                console.log(response.data)
+                console.log(response)
                 this.$router.replace('/blogs');
             } catch (error) {
                 console.log("Error updating blog: ", error.message);

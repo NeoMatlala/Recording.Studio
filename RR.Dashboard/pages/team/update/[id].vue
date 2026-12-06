@@ -72,9 +72,9 @@
 </template>
 
 <script>
-import axios from 'axios';
 import { ref } from 'vue';
 import { useRoute } from 'vue-router';
+import { getTeamMember, updateTeamMember } from '~/api/Team'
 
 export default{
     data() {
@@ -118,9 +118,9 @@ export default{
         },
         async getMember() {
             try{
-                var response = await axios.get(`https://localhost:7179/api/Team/get-team-member/${this.id}`)
-                //console.log(response.data)
-                this.memberObj = response.data
+                var response = await getTeamMember(this.id)
+                //console.log(response)
+                this.memberObj = response
 
                 const imageData = `data:image/png;base64,${this.memberObj.image}`
                 this.imageUrl = imageData
@@ -145,26 +145,17 @@ export default{
                     formData.append('image', this.memberObj.image);
                 }
 
-                const response = await axios.put(`https://localhost:7179/api/Team/update-team-member/${this.id}`, formData, {
-                    headers: {
-                        "Content-Type": 'multipart/form-data'
-                    }
-                })
+                const response = await updateTeamMember(this.id, formData)
 
-                //console.log(response.data)
+                //console.log(response)
                 this.$router.replace('/team');
             } catch (error) {
-                // Check if the error is a known type, such as a network error or a server error
                 if (error.response) {
                     // The request was made and the server responded with a status code outside the range of 2xx
                     console.error("Server responded with an error status:", error.response.status);
-                    console.error("Error details:", error.response.data);
-                } else if (error.request) {
-                    // The request was made but no response was received
-                    console.error("No response received from the server. Request might have timed out.");
+                    console.error("Error details:", error.response);
                 } else {
-                    // Something happened in setting up the request that triggered an error
-                    console.error("Error setting up the request:", error.message);
+                    console.error("Error updating team member:", error.message);
                 }
             }
             

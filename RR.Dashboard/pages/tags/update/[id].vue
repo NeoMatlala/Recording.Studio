@@ -16,9 +16,9 @@
 </template>
 
 <script>
-import axios from 'axios';
 import { ref } from 'vue';
 import { useRoute } from 'vue-router';
+import { getTag, updateTag } from '~/api/Tag'
 
 export default{
     data() {
@@ -41,8 +41,8 @@ export default{
     methods : {
         async fetchTag() {
             try {
-                const response = await axios.get(`https://localhost:7179/api/Tag/get-tag/${this.id}`)
-                this.tag = response.data
+                const response = await getTag(this.id)
+                this.tag = response
 
             } catch (error) {
                 console.log("Could not fetch this tag: ", error.message)
@@ -50,7 +50,7 @@ export default{
         },
         async updateTag() {
             try {
-                const response = await axios.put(`https://localhost:7179/api/Tag/update-tag/${this.id}`, this.tag)
+                const response = await updateTag(this.id, this.tag)
                 this.$router.replace('/tags');
             } catch (error) {
                 console.log("Could not update this tag: ", error.message)

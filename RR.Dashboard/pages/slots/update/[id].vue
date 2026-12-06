@@ -28,10 +28,10 @@
 </template>
 
 <script>
-import axios from 'axios';
 import { ref } from 'vue';
 import { useRoute } from 'vue-router';
 import authMiddleware from '~/middleware/auth'
+import { getSlot, updateSlot } from '~/api/Slot'
 
 export default{
     data() {
@@ -63,9 +63,9 @@ export default{
     methods : {
         async fetchSlot() {
             try {
-                const response = await axios.get(`https://localhost:7179/api/Slot/get-slot/${this.id}`)
-                //console.log(response.data)
-                this.slot = response.data
+                const response = await getSlot(this.id)
+                //console.log(response)
+                this.slot = response
 
             } catch (error) {
                 console.log("Could not fetch this slot: ", error.message)
@@ -73,8 +73,8 @@ export default{
         },
         async updateSlot() {
             try {
-                const response = await axios.post(`https://localhost:7179/api/Slot/update-slot/${this.id}`, this.slot)
-                //console.log(response.data)
+                const response = await updateSlot(this.id, this.slot)
+                //console.log(response)
                 this.$router.replace('/slots');
             } catch (error) {
                 console.log("Could not update this slot: ", error.message)

@@ -34,7 +34,7 @@
 </template>
 
 <script>
-import axios from 'axios'
+import { createTeamMember } from '~/api/Team'
 
 export default{
     data(){
@@ -62,13 +62,9 @@ export default{
                 formData.append('bio', this.memberObj.bio)
                 formData.append('image', this.memberObj.image)
 
-                const response = await axios.post('https://localhost:7179/api/Team/create-team-member', formData, {
-                    headers: {
-                        "Content-Type": 'multipart/form-data'
-                    }
-                })
+                const response = await createTeamMember(formData)
 
-                console.log(response.data)
+                console.log(response)
                 this.$router.replace('/team');
             } catch (error) {
                 console.log(error.message)

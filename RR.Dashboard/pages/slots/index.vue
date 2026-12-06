@@ -49,7 +49,7 @@
 </template>
 
 <script>
-import axios from 'axios';
+import { getSlots } from '~/api/Slot';
 import authMiddleware from '~/middleware/auth'
 
 export default{
@@ -79,10 +79,9 @@ export default{
     methods: {
         async getSlots() {
             try{
-                //var response = await axios.get(`${this.baseApi}/api/Employee`);
-                var response = await axios.get("https://localhost:7179/api/Slot/get-slots")
-                //console.log(response.data)
-                this.slots = response.data
+                var response = await getSlots()
+                //console.log(response)
+                this.slots = response
             } catch(error) {
                 console.log("Error getting slots: ", error.message)
             }

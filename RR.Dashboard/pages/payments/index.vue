@@ -50,7 +50,7 @@
 </template>
 
 <script>
-import axios from 'axios'
+import { getPayments } from '~/api/Payment'
 
 export default{
     data() {
@@ -64,8 +64,8 @@ export default{
     methods: {
         async getPayments(){
             try {
-                const response = await axios.get("https://localhost:7179/api/Payment/get-payments")
-                this.payments = response.data.reverse()
+                const response = await getPayments()
+                this.payments = response.reverse()
             } catch (error) {
                 console.log("Can not get payments:", error.message)
             }

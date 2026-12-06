@@ -49,7 +49,7 @@
 </template>
 
 <script>
-import axios from 'axios'
+import { login } from '~/api/Auth'
 
 export default{
     //layout: 'default',
@@ -99,14 +99,14 @@ export default{
         async loginUser(user) {
             this.showLoader = true
             try {
-                const response = await axios.post("https://localhost:7179/api/Auth/login", user)
+                const response = await login(user)
 
-                console.log(response.data)
+                console.log(response)
 
-                const authToken = response.data.message
+                const authToken = response.message
                 localStorage.setItem('token', authToken)
 
-                if(response.data.isSuccess) {
+                if(response.isSuccess) {
                     this.showLoader = false
                     this.$router.replace('/dashboard')
                 }
@@ -116,15 +116,10 @@ export default{
                 if (error.response) {
                     // The request was made and the server responded with a status code
                     // that falls out of the range of 2xx
-                    console.log("Server response data:", error.response.data);
+                    console.log("Server response:", error.response);
                     // this.errorDisplay = true
-                    // this.errorMessage = error.response.data.message
                     console.log("Status code:", error.response.status);
-                } else if (error.request) {
-                    // The request was made but no response was received
-                    console.log("No response received from the server");
                 } else {
-                    // Something happened in setting up the request that triggered an Error
                     console.log("Error:", error.message);
                 }
             }

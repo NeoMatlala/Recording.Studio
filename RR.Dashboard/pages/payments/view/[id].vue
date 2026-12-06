@@ -60,9 +60,10 @@
 </template>
 
 <script>
-import axios from 'axios';
 import { ref } from 'vue';
 import { useRoute } from 'vue-router';
+import { getPayment } from '~/api/Payment'
+import { getSlot } from '~/api/Slot'
 
 export default{
     data() {
@@ -85,8 +86,8 @@ export default{
     methods: {
         async getPayment() {
             try {
-                var response = await axios.get(`https://localhost:7179/api/Payment/get-payment/${this.id}`)
-                this.payment = response.data
+                var response = await getPayment(this.id)
+                this.payment = response
 
                 this.bookingSlots = this.payment.paymentSlots
                 this.getSlots(this.bookingSlots)
@@ -100,9 +101,9 @@ export default{
                 //console.log(slot.slotId)
 
                 try {
-                    const response = await axios.get(`https://localhost:7179/api/Slot/get-slot/${slot.slotId}`)
-                    //console.log(response.data)
-                    this.slotNames.push(response.data.time)
+                    const response = await getSlot(slot.slotId)
+                    //console.log(response)
+                    this.slotNames.push(response.time)
 
                 } catch (error) {
                     console.log("Could not fetch this slot: ", error.message)

@@ -52,7 +52,7 @@
 </template>
 
 <script>
-import axios from 'axios';
+import { getTeamMembers } from '~/api/Team';
 
 export default{
     data() {
@@ -66,8 +66,8 @@ export default{
     methods:{
         async getTeam(){
             try {
-                const response = await axios.get('https://localhost:7179/api/Team/get-team-members')
-                this.team = response.data
+                const response = await getTeamMembers()
+                this.team = response
             } catch (error) {
                 console.log(error.message)
             }
